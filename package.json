@@ -1,0 +1,31 @@
+{
+  "name": "kettle-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "sfx": "python3 scripts/make_sfx.py public/sfx && python3 scripts/make_music.py public/music/bed.mp3",
+    "script": "node scripts/build-script-json.mjs script.txt src/data/kettle.plan.json src/data/kettle.json",
+    "cues": "tsx scripts/make-cues.ts src/data/kettle.json",
+    "test": "tsx scripts/selftest.ts",
+    "typecheck": "tsc --noEmit",
+    "test-render": "remotion render src/index.ts Kettle out/test.mp4 --frames=0-150 --gl=swangle",
+    "render": "remotion render src/index.ts Kettle out/kettle.mp4 --gl=swangle"
+  },
+  "dependencies": {
+    "@react-three/fiber": "8.17.10",
+    "@remotion/google-fonts": "4.0.250",
+    "@remotion/three": "4.0.250",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.250",
+    "three": "0.169.0"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.250",
+    "@types/react": "18.3.12",
+    "@types/three": "0.169.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

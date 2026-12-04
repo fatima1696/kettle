@@ -1,0 +1,26 @@
+{
+  "meta": { "id": "kettle", "fps": 30, "width": 720, "height": 1280, "voiceFile": "voice.mp3", "bedFile": "music/bed.mp3" },
+  "scenes": [
+    { "id": "hook",     "component": "KettleHook",     "sentences": [0, 1] },
+    { "id": "heat",     "component": "KettleHeat",     "sentences": [2, 4],  "xf": 0.35, "xfStyle": "whip" },
+    { "id": "collapse", "component": "KettleCollapse", "sentences": [5, 7],  "xf": 0.5,  "xfStyle": "wipe" },
+    { "id": "boil",     "component": "KettleBoil",     "sentences": [8, 10], "xf": 0.3,  "xfStyle": "flash" }
+  ],
+  "overlays": [
+    { "type": "pill",    "sentence": 3, "offset": 0.3, "dur": 1.6, "x": 0.5, "y": 0.21, "text": "Steam bubbles" },
+    { "type": "pill",    "sentence": 6, "offset": 1.9, "dur": 2.0, "x": 0.5, "y": 0.21, "text": "Collapse = click" },
+    { "type": "counter", "sentence": 7, "offset": 0.1, "dur": 2.4, "x": 0.5, "y": 0.17, "text": "clicks", "to": 2000000 }
+  ],
+  "loudness": [
+    { "sentence": 0,  "v": 0.15 },
+    { "sentence": 1,  "v": 1.0 },
+    { "sentence": 2,  "v": 0.3 },
+    { "sentence": 5,  "v": 0.4 },
+    { "sentence": 6,  "v": 0.6 },
+    { "sentence": 7,  "v": 1.0 },
+    { "sentence": 8,  "v": 0.75 },
+    { "sentence": 9,  "v": 0.3 },
+    { "sentence": 10, "v": 0.1 },
+    { "sentence": 11, "v": 0.0 }
+  ]
+}

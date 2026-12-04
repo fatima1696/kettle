@@ -1,0 +1,86 @@
+name: Render kettle video
+
+on:
+  workflow_dispatch:
+    inputs:
+      preview_only:
+        description: "Render only the first 150 frames (about 5 s) as a quick look"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "script.txt"
+      - "package.json"
+      - "public/voice.mp3"
+      - ".github/workflows/render.yml"
+
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Remotion's headless Chrome needs these shared libraries; ffmpeg is used by make_music.py (wav -> mp3)
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm-dev \
+            libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libpango-1.0-0 libcairo2 libcups2
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          pip install numpy
+
+      - name: Typecheck and tests (pure logic, density audit)
+        run: |
+          npm run typecheck
+          npm test
+
+      - name: Generate sound effects and music bed
+        run: npm run sfx
+
+      # Do NOT run `npm run script` here: it would overwrite retimed sentenceTimes with first-guess timings.
+      - name: Derive sound cues from the animation events
+        run: npm run cues
+
+      # Without narration the composition would reference a missing file, so drop it for this run only.
+      - name: Check for narration
+        run: |
+          if [ ! -f public/voice.mp3 ]; then
+            echo "::warning::public/voice.mp3 not found - rendering without narration"
+            node -e "const fs=require('fs');const p='src/data/kettle.json';const d=JSON.parse(fs.readFileSync(p));delete d.meta.voiceFile;fs.writeFileSync(p,JSON.stringify(d,null,2))"
+          fi
+
+      - name: Render preview (frames 0-150)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.preview_only }}
+        run: npx remotion render src/index.ts Kettle out/kettle-preview.mp4 --frames=0-150 --gl=swangle
+
+      - name: Render full video
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.preview_only) }}
+        run: npx remotion render src/index.ts Kettle out/kettle.mp4 --gl=swangle --concurrency=2
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: kettle-video
+          path: out/*.mp4
+          if-no-files-found: error
+          retention-days: 14
